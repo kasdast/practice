@@ -3,15 +3,16 @@
 
 import pandas as pd 
 import os
+from sklearn.preprocessing import LabelEncoder
 
 # Function to convert a TXT file to a CSV file
-def txt_to_csv(input, output):
-    if os.path.exists(output):
-        print(f"CSV file '{output}' already exists. Skipping conversion.")
+def txt_to_csv(inputTxt, outputCsv):
+    if os.path.exists(outputCsv):
+        print(f"CSV file '{outputCsv}' already exists. Skipping conversion.")
         return
-    df = pd.read_csv(input)
-    df.to_csv(output, index=False)
-    print(f"Successfully converted '{input}' to '{output}'")
+    df = pd.read_csv(inputTxt)
+    df.to_csv(outputCsv, index=False)
+    print(f"Successfully converted '{inputTxt}' to '{outputCsv}'")
 
 # Function to print full information about the DataFrame
 def print_full_info(df):
@@ -35,6 +36,16 @@ def print_full_info(df):
 def drop_missing_values(dataFrame):
     dataFrame.dropna(inplace=True)
 
+# Detects and converts categorical data to numerical using Label Encoding
+def convert_categorical_data(df, column_name):
+    # Initialize and fit LabelEncoder
+    le = LabelEncoder()
+    df[f"{column_name}_encoded"] = le.fit_transform(df[column_name])
+    print(df)
+    print("Category Mapping:", le.classes_)
+    
+
+# MAIN
 input_txt_file = "irisFlowerDataset.txt"
 output_csv_file = "irisFlowerDataset.csv"
 
@@ -50,7 +61,9 @@ print_full_info(df)
 # Drop missing values
 drop_missing_values(df)
 
-print(df)
+print(df.dtypes)
+
+convert_categorical_data(df, "species")
 
 X = df[['sepal_length', 'sepal_width', 'petal_length', 'petal_width']]
 y = df['species']
